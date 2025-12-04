@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>RRB PO Mock</title>
+  <style>body{font-family:Arial;max-width:860px;margin:20px auto;padding:10px} .q{margin:16px 0;padding:12px;border:1px solid #ddd;border-radius:6px} .opts button{display:block;margin:8px 0;padding:8px;width:100%;text-align:left} .controls{display:flex;gap:8px;margin-top:12px} #timer{font-weight:bold} .hide{display:none} .result{background:#f7f7f7;padding:12px;border-radius:6px;margin-top:12px}</style>
+</head>
+<body>
+  <h2>RRB PO — Operating System Mock</h2>
+  <div>Time: <span id="timer">10:00</span></div>
+  <div id="quiz"></div>
+  <div class="controls">
+    <button id="prev">Previous</button>
+    <button id="next">Next</button>
+    <button id="submit">Submit</button>
+  </div>
+  <div id="result" class="result hide"></div>
+
+<script>
+const QUESTIONS=[
+  {q:"1. CPU ka primary function kya hota hai?", opts:["Memory management","File organization","Application execution","Network routing"], ans:0, exp:"Kernel memory & resource management."},
+  {q:"2. Thrashing kis condition me hota hai?", opts:["CPU overloaded","Disk corrupted","Excessive page faults","Cache overflow"], ans:2, exp:"Thrashing due to too many page faults."},
+  {q:"3. Bootstrap loader kaha stored hota hai?", opts:["Cache","ROM","Hard Disk","RAM"], ans:1, exp:"Bootloader/firmware in ROM/UEFI."},
+  {q:"4. Multitasking kis cheez ka concept hai?", opts:["Multiple processors","Multiple OS","Multiple tasks concurrently","Multiple disks"], ans:2, exp:"Multitasking = multiple tasks run concurrently via time-sharing."},
+  {q:"5. UNIX OS originally kis language me likha gaya tha?", opts:["Python","Java","C","Assembly"], ans:2, exp:"Unix rewritten in C for portability."},
+  {q:"6. RTOS ka main purpose kya hota hai?", opts:["Speed optimization","Guaranteed deadline","High graphics","Multi-user"], ans:1, exp:"RTOS gives deterministic deadline guarantees."},
+  {q:"7. System call ka use kya hota hai?", opts:["User interface control","Hardware shutdown","OS services request","File copying"], ans:2, exp:"User programs request OS services via system calls."},
+  {q:"8. Deadlock ka ek necessary condition kya hai?", opts:["Mutual exclusion","No waiting","Infinite memory","No CPU"], ans:0, exp:"Mutual exclusion is one Coffman condition."},
+  {q:"9. Paging ka main purpose kya hota hai?", opts:["Disk formatting","Expand physical memory","Avoid fragmentation","Improve scheduling"], ans:2, exp:"Paging avoids external fragmentation."},
+  {q:"10. Spooling mainly kis device ke liye use hota hai?", opts:["Scanner","Printer","Keyboard","Mouse"], ans:1, exp:"Spooling queues print jobs for printers."}
+];
+
+let cur=0, answers=Array(QUESTIONS.length).fill(null), time=10*60, tid;
+function start(){ tid=setInterval(()=>{ if(time<=0){ clearInterval(tid); finish(); return;} time--; let mm=Math.floor(time/60).toString().padStart(2,'0'); let ss=(time%60).toString().padStart(2,'0'); document.getElementById('timer').textContent=mm+':'+ss; },1000); }
+function render(i){ cur=i; const q=QUESTIONS[i]; document.getElementById('quiz').innerHTML=`<div class="q"><strong>${q.q}</strong><div class="opts"></div></div>`; const opts=document.querySelector('.opts'); q.opts.forEach((o,idx)=>{ let b=document.createElement('button'); b.textContent=String.fromCharCode(65+idx)+'. '+o; if(answers[i]===idx) b.style.background='#d0ebff'; b.onclick=()=>{ answers[i]=idx; render(i); }; opts.appendChild(b); }); document.getElementById('prev').disabled=(i===0); document.getElementById('next').disabled=(i===QUESTIONS.length-1); }
+document.getElementById('prev').onclick=()=>{ if(cur>0) render(cur-1); };
+document.getElementById('next').onclick=()=>{ if(cur<QUESTIONS.length-1) render(cur+1); };
+document.getElementById('submit').onclick=()=>{ if(confirm('Submit test?')) finish(); };
+function finish(){ clearInterval(tid); let score=0, out=''; QUESTIONS.forEach((q,i)=>{ let ua = answers[i]===null? 'Not Attempted' : String.fromCharCode(65+answers[i])+'. '+q.opts[answers[i]]; let ca = String.fromCharCode(65+q.ans)+'. '+q.opts[q.ans]; let ok = (answers[i]===q.ans)? '✅' : '❌'; if(answers[i]===q.ans) score++; out += `<div style="margin-top:12px"><strong>Q${i+1}.</strong> ${q.q}<br><em>Your:</em> ${ua}<br><em>Correct:</em> ${ca} ${ok}<div style="background:#fff;padding:8px;margin-top:6px;border-left:4px solid #4a90e2;"><strong>Explanation:</strong> ${q.exp}</div></div>`; }); document.getElementById('result').classList.remove('hide'); document.getElementById('result').innerHTML=`<h3>Score: ${score} / ${QUESTIONS.length}</h3>` + out; window.scrollTo(0,document.body.scrollHeight); }
+start(); render(0);
+</script>
+</body>
+</html>
